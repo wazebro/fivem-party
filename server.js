@@ -1,11 +1,5 @@
 const http=require('http'),fs=require('fs'),crypto=require('crypto');
 const ids=[
-'wVgepXXw-dA',
-'PZUG7JEbQNU',
-'vqKhoevF6Rw',
-'Vth-FicaNOQ',
-'A8aaphmkr6w',
-'L_Be-BA_-sE',
 '0Vuem1nUOGU',
 'puLpPe5u4Kc',
 'r30UkkSnsNI',
