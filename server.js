@@ -12,6 +12,7 @@ const ids=[
 'FcifM_7yUdQ',
 'lmEf7vf04DA',
 'jl21TU1iHZA'
+'VX9Jez5Xv3Q'
 ];
 const key=process.env.ADMIN_KEY||crypto.randomBytes(18).toString('hex');
 let state={index:0,playing:true,started:Date.now(),offset:0};
