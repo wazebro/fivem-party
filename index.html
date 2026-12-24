@@ -1,0 +1,17 @@
+<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FiveM Party</title>
+<style>body{margin:0;background:#100d1c;color:white;font:16px system-ui;min-height:100vh;display:grid;place-items:center}main{width:min(90%,560px);padding:24px;background:#211a30;border:1px solid #55426e;border-radius:22px;box-sizing:border-box}h1{font-size:2.4rem;margin:8px 0;color:#ffcf77}p{color:#d8cde5}button,input{font:inherit;border:0;border-radius:12px;padding:12px;margin:5px 0}button{background:#ffcf77;color:#241a10;cursor:pointer;font-weight:bold}input{max-width:90%}#player{width:200px;height:200px;margin:12px auto}#admin{border-top:1px solid #55426e;margin-top:16px;padding-top:12px}small{color:#c6b6d6}</style>
+<main><small>🎄 FIVEM • HOUSE PARTY</small><h1>Party Radio</h1><p id="status">Csatlakozás…</p><button id="join">🔊 Zene bekapcsolása</button><div id="player"></div><small>A lejátszás indításához kattints a gombra. A YouTube-lejátszó megjelenhet.</small>
+<section id="admin"><details><summary>Admin vezérlés</summary><input id="key" type="password" placeholder="Admin kulcs"><br><button data-a="play">Indítás</button> <button data-a="pause">Szünet</button> <button data-a="next">Következő</button><div id="tracks"></div></details></section></main>
+<script>
+let player,ready=false,joined=false,latest=null,loaded=-1,loading=false;
+const statusEl=document.getElementById('status'),join=document.getElementById('join');
+async function action(a,index){let r=await fetch('/admin',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+document.getElementById('key').value},body:JSON.stringify({action:a,index})});if(!r.ok)throw Error('Hibás admin kulcs');await sync()}
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>action(b.dataset.a).catch(e=>alert(e.message)));
+async function sync(){try{let r=await fetch('/state');latest=await r.json();statusEl.textContent='🎵 '+(latest.index+1)+'. szám / '+latest.ids.length+(latest.playing?' • Lejátszás':' • Szünet');let t=document.getElementById('tracks');if(!t.children.length)latest.ids.forEach((id,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. szám';b.onclick=()=>action('select',i).catch(e=>alert(e.message));t.appendChild(b)});if(!joined||!ready)return;
+if(loaded!==latest.index){loaded=latest.index;player.loadVideoById({videoId:latest.ids[loaded],startSeconds:Math.max(0,latest.position)});if(!latest.playing)player.pauseVideo();return}
+let pos=player.getCurrentTime();if(latest.playing){if(Math.abs(pos-latest.position)>3)player.seekTo(latest.position,true);if(player.getPlayerState()===2)player.playVideo()}else if(player.getPlayerState()===1)player.pauseVideo();
+}catch(e){statusEl.textContent='Kapcsolódási hiba – újrapróbálás…'}}
+window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('player',{width:200,height:200,playerVars:{controls:0,disablekb:1,playsinline:1},events:{onReady:()=>{ready=true;if(joined)sync()},onStateChange:e=>{if(e.data===0&&joined&&latest&&document.getElementById('key').value)action('ended',latest.index).catch(()=>{})},onError:()=>{statusEl.textContent='Ez a videó nem játszható le beágyazva.'}}})};
+join.onclick=()=>{joined=true;join.textContent='🔊 Hang engedélyezve';if(ready){player.unMute();player.playVideo();sync()}};
+let s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);sync();setInterval(sync,2000);
+</script></html>
