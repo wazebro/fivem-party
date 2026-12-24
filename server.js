@@ -8,7 +8,10 @@ const ids=[
 'L_Be-BA_-sE',
 '0Vuem1nUOGU',
 'puLpPe5u4Kc',
-'r30UkkSnsNI'
+'r30UkkSnsNI',
+'FcifM_7yUdQ',
+'lmEf7vf04DA',
+'jl21TU1iHZA'
 ];
 const key=process.env.ADMIN_KEY||crypto.randomBytes(18).toString('hex');
 let state={index:0,playing:true,started:Date.now(),offset:0};
