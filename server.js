@@ -1,5 +1,13 @@
 const http=require('http'),fs=require('fs'),crypto=require('crypto');
-const ids=['wVgepXXw-dA','PZUG7JEbQNU','vqKhoevF6Rw','Vth-FicaNOQ'];
+const ids=[
+'wVgepXXw-dA',
+'PZUG7JEbQNU',
+'vqKhoevF6Rw',
+'Vth-FicaNOQ',
+'A8aaphmkr6w',
+'L_Be-BA_-sE',
+'0Vuem1nUOGU'
+];
 const key=process.env.ADMIN_KEY||crypto.randomBytes(18).toString('hex');
 let state={index:0,playing:true,started:Date.now(),offset:0};
 function position(){return state.offset+(state.playing?(Date.now()-state.started)/1000:0)}
